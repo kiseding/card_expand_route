@@ -1,5 +1,30 @@
 # card_expand_route
 
+Container-transform route transitions for [go_router](https://pub.dev/packages/go_router): a tapped card morphs into a full-screen page, then collapses back into the exact same card. Extracted from the [Koyze](https://github.com/kiseding/Koyze) app, where these behaviors were tuned against real production jank and route-stack bugs.
+
+**What you get**
+
+- **Rect morph** — the page lerps from the card's on-screen rect to full screen. Width tracks the card, height follows proportionally, so short cards are never squashed.
+- **go_router native** — returns a `CustomTransitionPage`. Source rects are remembered per `Page.key`, so a `pageBuilder` re-run (any route-stack change) does not lose the transition.
+- **Bitmap snapshots** — during the flight the page is drawn once into a texture and re-blitted per frame instead of being rebuilt.
+- **Custom edge-swipe dismiss** — the same left-edge back-swipe on every platform, because a custom `PageRoute` never gets iOS's system gesture for free.
+- **Same-frame hand-off** — the snapshot swaps back to the live card on the final frame: no blank frame, no flash.
+
+```dart
+GoRoute(
+  path: '/detail/:id',
+  parentNavigatorKey: rootNavigatorKey,
+  pageBuilder: (context, state) => expandablePage(
+    state.pageKey,
+    DetailScreen(id: state.pathParameters['id']!),
+  ),
+)
+```
+
+Without a captured card rect it degrades gracefully to a horizontal slide, so every second-level route in an app can use it. See the [example](example) for the full setup. Apache-2.0.
+
+---
+
 卡片「长成」全屏页的 go_router 转场。从 [Koyze](https://github.com/kiseding/Koyze) 应用中拆出，保留其在真实应用里反复打磨过的行为。
 
 与 Material `OpenContainer` 或 `morphing_sheet` 相比，这个包解决的是**路由级**的问题：
