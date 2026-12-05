@@ -1,0 +1,11 @@
+.dart_tool/
+**/.dart_tool/
+build/
+**/build/
+pubspec.lock
+example/pubspec.lock
+.DS_Store
+.idea/
+*.iml
+example/macos/Flutter/ephemeral/
+example/macos/Runner.xcworkspace/xcuserdata/
